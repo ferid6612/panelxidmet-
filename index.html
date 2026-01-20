@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BOTBAS PANEL</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-900 text-white min-h-screen flex items-center justify-center p-4 font-sans">
+    <div class="w-full max-w-md bg-slate-800 rounded-2xl shadow-2xl p-6 border border-slate-700">
+        <h1 class="text-2xl font-bold text-center mb-6 text-blue-400">BOTBAS SMM</h1>
+        <div class="space-y-4">
+            <div>
+                <label class="block text-sm mb-1">Xidmət Seçin</label>
+                <select id="service" class="w-full p-3 rounded bg-slate-900 border border-slate-700 outline-none focus:border-blue-500">
+                    <option value="8610">👤 TikTok Takipçi (1k/12 TL)</option>
+                    <option value="9103">🔥 Canlı Yayım Botu (15 Dəq)</option>
+                    <option value="10120">👁️ Video İzlənmə</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm mb-1">Bağlantı (Link)</label>
+                <input type="text" id="link" placeholder="TikTok linkini yapışdırın" class="w-full p-3 rounded bg-slate-900 border border-slate-700 outline-none focus:border-blue-500">
+            </div>
+            <div>
+                <label class="block text-sm mb-1">Miqdar (Sayı)</label>
+                <input type="number" id="quantity" placeholder="Min: 100" class="w-full p-3 rounded bg-slate-900 border border-slate-700 outline-none focus:border-blue-500">
+            </div>
+            <button onclick="order()" id="btn" class="w-full bg-blue-600 hover:bg-blue-700 py-4 rounded-xl font-bold transition uppercase tracking-wider">Sifarişi Tamamla</button>
+            <div id="msg" class="hidden p-3 rounded text-center text-sm mt-4 font-medium"></div>
+        </div>
+    </div>
+    <script>
+        async function order() {
+            const btn = document.getElementById('btn');
+            const msg = document.getElementById('msg');
+            const data = {
+                key: "40a6ee82c4077127f3fa266f756e5d52",
+                action: "add",
+                service: document.getElementById('service').value,
+                link: document.getElementById('link').value,
+                quantity: document.getElementById('quantity').value
+            };
+            if(!data.link || !data.quantity) { alert("Xanaları doldurun!"); return; }
+            btn.disabled = true; btn.innerText = "GÖNDƏRİLİR...";
+            try {
+                const res = await fetch('/api/proxy', { method: 'POST', body: new URLSearchParams(data) });
+                const result = await res.json();
+                msg.classList.remove('hidden');
+                if(result.order) {
+                    msg.className = "p-3 rounded text-center text-sm bg-green-500/20 text-green-400 border border-green-500/50";
+                    msg.innerText = "UĞURLU! Sifariş ID: " + result.order;
+                } else {
+                    msg.className = "p-3 rounded text-center text-sm bg-red-500/20 text-red-400 border border-red-500/50";
+                    msg.innerText = "XƏTA: " + (result.error || "Balans yetərsiz");
+                }
+            } catch (e) {
+                msg.className = "p-3 rounded text-center text-sm bg-yellow-500/20 text-yellow-400 border border-yellow-500/50";
+                msg.innerText = "Bağlantı xətası!";
+            } finally { btn.disabled = false; btn.innerText = "Sifarişi Tamamla"; }
+        }
+    </script>
+</body>
+</html>
